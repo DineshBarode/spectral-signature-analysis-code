@@ -24,7 +24,8 @@ from .utilities.errors import SpyException
 from .config import SpySettings, spy_colors
 settings = SpySettings()
 
-from .spectral import (open_image, load_training_sets, BandInfo)
+from .spectral import (open_image, load_training_sets, as_nonimaging_data,
+                       BandInfo)
 from .io import *
 from .algorithms import *
 from .graphics import *

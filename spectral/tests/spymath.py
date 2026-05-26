@@ -64,6 +64,32 @@ class SpyMathTest(SpyTest):
         assert_allclose(wstats.cov, np.eye(wstats.cov.shape[0]), atol=1e-8)
 
 
+
+
+class NonImagingDataTest(SpyTest):
+    """Tests conversion of non-imaging spectra to image-style arrays."""
+
+    def test_vector_input(self):
+        x = np.arange(5)
+        y = spy.as_nonimaging_data(x)
+        assert y.shape == (1, 1, 5)
+        assert_allclose(y[0, 0], x)
+
+    def test_matrix_input(self):
+        x = np.arange(12).reshape(3, 4)
+        y = spy.as_nonimaging_data(x)
+        assert y.shape == (3, 1, 4)
+        assert_allclose(y[:, 0, :], x)
+
+    def test_invalid_dimensions(self):
+        x = np.ones((2, 3, 4))
+        try:
+            spy.as_nonimaging_data(x)
+            assert False
+        except ValueError:
+            assert True
+
+
 class PCATest(SpyTest):
     '''Tests Principal Components transformation.'''
 
@@ -101,7 +127,7 @@ def run():
     print('\n' + '-' * 72)
     print('Running math tests.')
     print('-' * 72)
-    for T in [SpyMathTest, PCATest, LDATest]:
+    for T in [SpyMathTest, NonImagingDataTest, PCATest, LDATest]:
         T().run()
 
 
