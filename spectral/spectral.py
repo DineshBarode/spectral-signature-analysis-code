@@ -7,6 +7,8 @@ from __future__ import absolute_import, division, print_function, unicode_litera
 import logging
 from warnings import warn
 
+import numpy as np
+
 from . import settings  # noqa: F401
 
 
@@ -123,3 +125,35 @@ def load_training_sets(file, image=None):
     ts = TrainingClassSet()
     ts.load(file, image)
     return ts
+
+
+def as_nonimaging_data(spectra):
+    '''
+    Converts non-imaging hyperspectral spectra to image-style array data.
+
+    Some SPy functions operate on image arrays with shape
+    ``(nrows, ncols, nbands)``. This helper converts vectors of spectra to
+    that layout by treating each spectrum as a single-column pixel row.
+
+    Arguments:
+
+        spectra (:class:`numpy.ndarray`):
+            Input spectra with shape ``(nbands,)`` or
+            ``(nspectra, nbands)``.
+
+    Returns:
+
+        :class:`numpy.ndarray` with shape ``(1, 1, nbands)`` for 1-D input or
+        ``(nspectra, 1, nbands)`` for 2-D input.
+
+    Raises:
+
+        ValueError if `spectra` does not have one or two dimensions.
+    '''
+    arr = np.asarray(spectra)
+    if arr.ndim == 1:
+        return arr.reshape((1, 1, arr.shape[0]))
+    if arr.ndim == 2:
+        return arr.reshape((arr.shape[0], 1, arr.shape[1]))
+    raise ValueError('Expected `spectra` to have shape (nbands,) or '
+                     '(nspectra, nbands).')
